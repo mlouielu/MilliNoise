@@ -41,7 +41,7 @@ def load_dataset(path_to_json, datasets, dataset_index, filename="/dataset_run_4
     poses = np.vstack(data["data_pose"])
 
     #Load mmWave Data (organised by timestamp)
-    mmw_readings = [np.atleast_2d(v) for v in data["data_mmwave"]]
+    mmw_readings = np.array([np.atleast_2d(v) for v in data["data_mmwave"]], dtype=object)
     abs_mmw = apply_rototranslation(copy.deepcopy(mmw_readings), poses, offset_x=0, offset_y=0)
 
     return poses, abs_mmw, mmw_readings, data
@@ -225,7 +225,7 @@ def quad_dist2(abs_mmw, box, verbose=False):
 def obstacles_filter(abs_mmw, pos, dims, tops, offset_x=VIC_OFF_X, offset_y=VIC_OFF_Y, verbose=False):
 
     tmp1 = np.array([False]*abs_mmw.shape[0])
-    mmw_t = [abs_mmw[i:i+200] for i in range(0, abs_mmw.shape[0], 200)]
+    mmw_t = np.array([abs_mmw[i:i+200] for i in range(0, abs_mmw.shape[0], 200)], dtype=object)
     dists = []
 
     i = 0
