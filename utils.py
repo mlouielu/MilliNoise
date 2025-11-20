@@ -27,6 +27,7 @@ def dict_dataset(path):
             "ignore" not in p and \
             "compress" not in p and \
             "scene" not in p and \
+            p.startswith("run_") and \
             os.path.isdir(os.path.join(path, p)):
             x = str(int(p.replace('run_', '')))
             paths[x] = "run_"+x
