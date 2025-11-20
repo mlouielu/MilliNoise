@@ -27,7 +27,7 @@ def dict_dataset(path):
             "ignore" not in p and \
             "compress" not in p and \
             "scene" not in p and \
-            os.path.isdir(os.path.join(path, p)): 
+            os.path.isdir(os.path.join(path, p)):
             x = str(int(p.replace('run_', '')))
             paths[x] = "run_"+x
     return paths
@@ -62,8 +62,8 @@ def open_json(path_to_run, run, filename="/dataset_run_4.json",  verbose=True):
 
 def apply_rototranslation(mmw_readings, poses, offset_x=VIC_OFF_X, offset_y=VIC_OFF_Y):
     assert len(poses) >= len(mmw_readings), "Number of poses must be greater or equal than number of point clouds, but got {} and {}".format(len(poses), len(mmw_readings))
-    
-    
+
+
     # Compute Pointcloud Transformation
     abs_mmw = []
     for pc_o, pose in zip(np.copy(mmw_readings), np.copy(poses)):
@@ -71,24 +71,24 @@ def apply_rototranslation(mmw_readings, poses, offset_x=VIC_OFF_X, offset_y=VIC_
 
         pc = Rotation.from_euler('XYZ', [0,0, pose[2]]).apply(pc)
         pc = np.add(pc, [pose[0]-offset_x, pose[1]-offset_y, 0.1])
-        
+
         pc_o[:, :3] = pc[:, :3]
         abs_mmw.append(pc_o)
 
     abs_mmw = np.vstack(abs_mmw)
     return abs_mmw
 
-def plot_scene(point_cloud, 
-        fake_points=[], 
-        obstacles=[], 
-        path=[], 
-        colors=[], 
+def plot_scene(point_cloud,
+        fake_points=[],
+        obstacles=[],
+        path=[],
+        colors=[],
         pc_size=1,
         fake_pc_size=1,
-        path_size=20, 
-        min_xlim=-3.5, 
-        max_xlim=3.5, 
-        min_ylim=-3.5, 
+        path_size=20,
+        min_xlim=-3.5,
+        max_xlim=3.5,
+        min_ylim=-3.5,
         max_ylim=3.5,
         dest_path=None):
     # Plot Reconstructed Point Cloud
@@ -107,7 +107,7 @@ def plot_scene(point_cloud,
         colors = colors if len(colors) > 0 else point_cloud[:, 3]
     else: colors ='#689b64'
     ax.scatter(point_cloud[:, 0], point_cloud[:, 1], point_cloud[:, 2], s=pc_size, marker='.', c=colors)
-    
+
     if len(fake_points) > 0:
         ax.scatter(fake_points[:, 0], fake_points[:, 1], fake_points[:, 2], s=fake_pc_size, marker='.', c='#44546a')
 
@@ -126,17 +126,17 @@ def plot_scene(point_cloud,
     else:
         plt.savefig(dest_path)
 
-def plot_2dscene(point_cloud, 
-        fake_points=[], 
-        obstacles=[], 
-        path=[], 
-        colors=[], 
+def plot_2dscene(point_cloud,
+        fake_points=[],
+        obstacles=[],
+        path=[],
+        colors=[],
         pc_size=1,
         fake_pc_size=1,
-        path_size=20, 
-        min_xlim=-3.5, 
-        max_xlim=3.5, 
-        min_ylim=-3.5, 
+        path_size=20,
+        min_xlim=-3.5,
+        max_xlim=3.5,
+        min_ylim=-3.5,
         max_ylim=3.5,
         dest_path=None):
     # Plot Reconstructed Point Cloud
@@ -155,7 +155,7 @@ def plot_2dscene(point_cloud,
         colors = colors if len(colors) > 0 else point_cloud[:, 3]
     else: colors ='#689b64'
     ax.scatter(point_cloud[:, 0], point_cloud[:, 1], s=pc_size, marker='.', c=colors)
-    
+
     if len(fake_points) > 0:
         ax.scatter(fake_points[:, 0], fake_points[:, 1], s=fake_pc_size, marker='.', c='#44546a')
 
@@ -173,7 +173,7 @@ def plot_2dscene(point_cloud,
         plt.show()
     else:
         plt.savefig(dest_path)
-    
+
 def arena_filter(pc):
     return list(np.where(
             ((pc[:, 0] > -3.81) & (pc[:, 1] > -3.38) & (pc[:, 0] < 3.95) & (pc[:, 1] < 3.2) & (pc[:, 2] >= 0)) & \
@@ -230,7 +230,7 @@ def obstacles_filter(abs_mmw, pos, dims, tops, offset_x=VIC_OFF_X, offset_y=VIC_
     i = 0
     for i in range(len(pos)):
         yaw_off = np.pi/2 if "vicon/Obstacle" in tops[i] and not("vicon/ObstacleMonitor" in tops[i]) else 0
-        t = [[ 
+        t = [[
             -(pos[i][0] - VIC_OFF_X), -(pos[i][1] - VIC_OFF_Y), (pos[i][2] + yaw_off)
         ]]*(len(mmw_t))
         tmp_ = np.array(update_refer_frame(copy.deepcopy(mmw_t), copy.deepcopy(t), offset_x=0, offset_y=0))
@@ -248,7 +248,7 @@ def obstacles_filter(abs_mmw, pos, dims, tops, offset_x=VIC_OFF_X, offset_y=VIC_
             )
         ))[0]
         tmp1[tmp2] = True
-        
+
         x_ = quad_dist2(tmp_, box=[dims[i][0]/2, -dims[i][0]/2, dims[i][1]/2, -dims[i][1]/2], verbose=verbose)
         dists.append(x_)
     dists = np.vstack(dists).T
@@ -293,7 +293,7 @@ def generate_abs_bounding_obstacles(pos, dims, tops, n_points, border=0.3, verbo
 
     abs_obstacles = np.vstack(abs_obstacles)
     return abs_obstacles
-    
+
 
 def get_point_labels(datasets, dataset_index, path_to_json, filename="/dataset_run_4.json", scene_fn="./data/data_scene", verbose=False):
     _, abs_mmw, _, data = load_dataset(path_to_json, datasets, dataset_index, filename=filename, verbose=verbose)
@@ -311,7 +311,7 @@ def get_point_labels(datasets, dataset_index, path_to_json, filename="/dataset_r
     labels = np.array([False]*abs_mmw.shape[0])
     labels[surv] = True
     not_labels = np.logical_not(labels)
-    
+
     res, dists = obstacles_filter(abs_mmw, pos, dims, tops, verbose=verbose)
 
     labels[res] = True
